@@ -1,0 +1,30 @@
+name: Susun file proyek
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+jobs:
+  assemble:
+    if: contains(github.event.head_commit.message, '[assemble]')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Gabungkan styles.css, package-lock.json, dan ikon
+        run: |
+          set -euo pipefail
+          cat src/styles.css > /tmp/styles.css
+          printf '\n' >> /tmp/styles.css
+          cat src/styles-extra.css >> /tmp/styles.css
+          mv /tmp/styles.css src/styles.css
+          rm src/styles-extra.css
+          cat _assemble/lock1.b64 _assemble/lock2.b64 _assemble/lock3.b64 | base64 -d | gunzip > package-lock.json
+          node scripts/make-icons.mjs
+          rm -rf _assemble
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Satukan styles.css, tambah package-lock.json dan ikon 512"
+          git push
