@@ -32,7 +32,7 @@ async function precache() {
   try {
     const response = await fetch('./index.html', { cache: 'reload' });
     const html = await response.text();
-    const assetUrls = Array.from(html.matchAll(/(?:src|href)="\\.\\/(assets\\/[^"]+)"/g)).map(
+    const assetUrls = Array.from(html.matchAll(/(?:src|href)="\.\/(assets\/[^"]+)"/g)).map(
       (match) => `./${match[1]}`
     );
     if (assetUrls.length > 0) {
